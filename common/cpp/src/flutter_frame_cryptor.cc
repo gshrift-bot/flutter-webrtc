@@ -361,7 +361,7 @@ void FlutterFrameCryptor::FrameCryptorFactoryCreateKeyProvider(
       discardFrameWhenCryptorNotReady;
 
   // Dart sends KeyDerivationAlgorithm.index (0 = PBKDF2, 1 = HKDF), as on
-  // iOS/macOS/Android. A missing key yields 0, i.e. the previous default.
+  // iOS/macOS/Android. A missing key yields -1 -> PBKDF2, the previous default.
   auto keyDerivationAlgorithm =
       findInt(keyProviderOptions, "keyDerivationAlgorithm");
   options.key_derivation_algorithm =
