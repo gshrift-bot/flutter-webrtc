@@ -32,7 +32,9 @@ class FlutterWebRTCPluginImpl : public FlutterWebRTCPlugin {
     registrar->AddPlugin(std::move(plugin));
   }
 
-  virtual ~FlutterWebRTCPluginImpl() {}
+  virtual ~FlutterWebRTCPluginImpl() {
+    if (g_shared_instance == webrtc_.get()) g_shared_instance = nullptr;
+  }
 
   BinaryMessenger* messenger() { return messenger_; }
 
@@ -81,4 +83,16 @@ void FlutterWebRTCPluginRegisterWithRegistrar(
 
 flutter_webrtc_plugin::FlutterWebRTC* FlutterWebRTCPluginSharedInstance() {
   return g_shared_instance;
-} 
+}
+// Camera-only bridge. Acquire is platform-thread-only; caller releases its owned reference.
+extern "C" __declspec(dllexport) void* FlutterWebRTCAcquireCameraCapturerV1(
+    const char* track_id) {
+  if (!g_shared_instance || !track_id) return nullptr;
+  auto camera = g_shared_instance->CameraCapturerForId(track_id);
+  if (!camera) return nullptr;
+  camera->AddRef();
+  return camera.get();
+}
+extern "C" __declspec(dllexport) void FlutterWebRTCReleaseCameraCapturerV1(void* camera) {
+  if (camera) static_cast<libwebrtc::RTCVideoCapturer*>(camera)->Release();
+}
