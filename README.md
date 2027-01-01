@@ -116,6 +116,32 @@ If necessary, in the same `build.gradle` you will need to increase `minSdkVersio
 When you compile the release apk, you need to add the following operations,
 [Setup Proguard Rules](https://github.com/flutter-webrtc/flutter-webrtc/blob/main/android/proguard-rules.pro)
 
+## Optional Windows camera processing bridge
+
+The Windows plugin exports `FlutterWebRTCAcquireCameraCapturerV1` and
+`FlutterWebRTCReleaseCameraCapturerV1`. Acquire accepts a local camera track ID
+on the Flutter platform thread and returns an owned, opaque `RTCVideoCapturer*`.
+Remote, screen, unknown, and removed tracks return null. Release that reference
+after obtaining a processing binding from the matching wrapper API. Calls must
+not race plugin teardown. The bridge does not add a C++ virtual method or enable
+processing by itself.
+
+Consumers must dynamically resolve both bridge exports and the wrapper's
+`LibWebRTCCameraProcessingV1`, checking its V1 version and struct size before
+attaching. Keep the callback module loaded through the last retained context.
+The shipping bundle is unchanged by default, so it remains unsupported until a
+separately built, reviewed wrapper bundle is explicitly selected.
+
+For isolated Windows testing, configure CMake with
+`-DFLUTTER_WEBRTC_LIBWEBRTC_ROOT=C:/path/to/libwebrtc-x64-release`.
+The immutable bundle must contain `include/libwebrtc.h`,
+`lib/libwebrtc.dll.lib`, and `lib/libwebrtc.dll` from the same x64 Release build.
+Verify the archive SHA256 and required exports before use. This override affects
+headers, linking, and bundling together and skips the default dependency
+download; it does not write into the shared Pub cache. With the option empty,
+the existing pinned download is used. Linux, Android, and Apple dependency
+selection are unchanged.
+
 ## Contributing
 
 The project is inseparable from the contributors of the community.

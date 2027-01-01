@@ -22,6 +22,11 @@ FLUTTER_PLUGIN_EXPORT void FlutterWebRTCPluginRegisterWithRegistrar(
 
 FLUTTER_PLUGIN_EXPORT flutter_webrtc_plugin::FlutterWebRTC* FlutterWebRTCPluginSharedInstance();
 
+// Acquire on the Flutter platform thread; release the returned owned reference.
+FLUTTER_PLUGIN_EXPORT void* FlutterWebRTCAcquireCameraCapturerV1(
+    const char* track_id);
+FLUTTER_PLUGIN_EXPORT void FlutterWebRTCReleaseCameraCapturerV1(void* camera);
+
 #if defined(__cplusplus)
 }  // extern "C"
 #endif

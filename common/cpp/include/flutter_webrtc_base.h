@@ -55,6 +55,8 @@ class FlutterWebRTCBase {
 
   virtual scoped_refptr<RTCMediaTrack> MediaTrackForId(const std::string& id);
 
+  scoped_refptr<RTCVideoCapturer> CameraCapturerForId(const std::string& id);
+
   std::string GenerateUUID();
 
   RTCPeerConnection* PeerConnectionForId(const std::string& id);

@@ -6,8 +6,24 @@ if (CMAKE_VERSION VERSION_GREATER_EQUAL "3.24.0")
   cmake_policy(SET CMP0135 NEW)
 endif()
 
-# Add the libwebrtc dependency
-include("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/CMakeLists.txt")
+set(FLUTTER_WEBRTC_LIBWEBRTC_ROOT "" CACHE PATH
+  "Optional matched Windows libwebrtc bundle root (include/ and lib/)")
+if(FLUTTER_WEBRTC_LIBWEBRTC_ROOT)
+  set(flutter_webrtc_include_dir "${FLUTTER_WEBRTC_LIBWEBRTC_ROOT}/include")
+  set(flutter_webrtc_library_dir "${FLUTTER_WEBRTC_LIBWEBRTC_ROOT}/lib")
+  foreach(required_file
+      "${flutter_webrtc_include_dir}/libwebrtc.h"
+      "${flutter_webrtc_library_dir}/libwebrtc.dll.lib"
+      "${flutter_webrtc_library_dir}/libwebrtc.dll")
+    if(NOT EXISTS "${required_file}")
+      message(FATAL_ERROR "Incomplete FLUTTER_WEBRTC_LIBWEBRTC_ROOT: ${required_file}")
+    endif()
+  endforeach()
+else()
+  include("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/CMakeLists.txt")
+  set(flutter_webrtc_include_dir "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/include")
+  set(flutter_webrtc_library_dir "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/lib/win64")
+endif()
 
 # This value is used when generating builds using this plugin, so it must
 # not be changed
@@ -36,7 +52,7 @@ include_directories(
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${CMAKE_CURRENT_SOURCE_DIR}/../common/cpp/include"
   "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/svpng"
-  "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/include"
+  "${flutter_webrtc_include_dir}"
 )
 
 apply_standard_settings(${PLUGIN_NAME})
@@ -46,16 +62,16 @@ target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
 target_include_directories(${PLUGIN_NAME} INTERFACE
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${CMAKE_CURRENT_SOURCE_DIR}/../common/cpp/include"
-  "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/include"
+  "${flutter_webrtc_include_dir}"
 )
 target_link_libraries(${PLUGIN_NAME} PRIVATE 
   flutter
   flutter_wrapper_plugin
-  "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/lib/win64/libwebrtc.dll.lib"
+  "${flutter_webrtc_library_dir}/libwebrtc.dll.lib"
 )
 
 # List of absolute paths to libraries that should be bundled with the plugin
 set(flutter_webrtc_bundled_libraries
-  "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/libwebrtc/lib/win64/libwebrtc.dll"
+  "${flutter_webrtc_library_dir}/libwebrtc.dll"
   PARENT_SCOPE
 )

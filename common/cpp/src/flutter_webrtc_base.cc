@@ -67,6 +67,17 @@ scoped_refptr<RTCMediaTrack> FlutterWebRTCBase ::MediaTrackForId(const std::stri
   return nullptr;
 }
 
+scoped_refptr<RTCVideoCapturer> FlutterWebRTCBase::CameraCapturerForId(
+    const std::string& id) {
+  // Called on the Flutter platform thread, which owns both local maps.
+  auto camera = video_capturers_.find(id);
+  if (local_tracks_.find(id) == local_tracks_.end() ||
+      camera == video_capturers_.end()) {
+    return nullptr;
+  }
+  return camera->second;
+}
+
 void FlutterWebRTCBase::RemoveMediaTrackForId(const std::string& id) {
   auto it = local_tracks_.find(id);
   if (it != local_tracks_.end())
